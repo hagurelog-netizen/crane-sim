@@ -1,0 +1,165 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; background: #14161b; color: #e8eaf0;
+  font: 14px/1.5 "Segoe UI", "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+
+.stage { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.view { position: relative; flex: 1 1 auto; min-height: 240px; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.hud {
+  position: absolute; left: 12px; top: 12px; min-width: 190px; padding: 8px 12px;
+  background: rgba(15, 17, 22, 0.82); border: 1px solid #343846; border-radius: 6px;
+}
+.hud-row { display: flex; gap: 10px; }
+.hud-key { width: 4em; color: #a3a9b8; }
+.hud-win { margin-top: 6px; padding-top: 6px; border-top: 1px solid #343846; color: #ffd76a; font-weight: 700; }
+
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(15, 17, 22, 0.9); text-align: center; white-space: pre-line;
+}
+.overlay[hidden] { display: none; }
+
+.view-foot {
+  position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  pointer-events: none;
+}
+.cams { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; pointer-events: auto; }
+.cam-help {
+  margin: 0; padding: 2px 8px; max-width: 100%;
+  font-size: 12px; color: #c9cedb; background: rgba(15, 17, 22, 0.7); border-radius: 4px;
+}
+.for-touch { display: none; }
+.cams button {
+  min-height: 30px; padding: 3px 10px; background: rgba(15, 17, 22, 0.82);
+  border: 1px solid #454a5a; border-radius: 6px;
+}
+.cams button:hover { border-color: #7fb4ff; }
+
+.controls { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #1b1e25; border-top: 1px solid #2c303b; }
+.controls button {
+  flex: 1 1 96px; min-height: 56px; padding: 6px 8px; text-align: left;
+  border: 1px solid #454a5a; border-radius: 8px; background: #262a34; user-select: none; touch-action: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.controls button.play { background: #2456a6; border-color: #3d74cc; }
+.controls button.play.held { background: #3d7fe6; }
+.controls button:disabled { cursor: default; opacity: 0.45; }
+.play-main { display: block; font-size: 15px; font-weight: 700; }
+.play-sub { display: block; font-size: 12px; color: #c9cedb; }
+
+.panel { flex: 0 0 340px; overflow-y: auto; padding: 12px 14px 24px; background: #1b1e25; border-left: 1px solid #2c303b; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel h1 { margin: 0; font-size: 16px; }
+.panel-head button { min-height: 30px; padding: 3px 10px; background: #262a34; border: 1px solid #454a5a; border-radius: 6px; }
+.note { margin: 8px 0 4px; font-size: 12px; color: #a3a9b8; }
+.group { margin-top: 14px; }
+.group h2 { margin: 0 0 4px; padding-bottom: 3px; font-size: 13px; color: #9fc3ff; border-bottom: 1px solid #2c303b; }
+.row { padding: 5px 0; }
+.row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.row label { font-weight: 600; }
+.tag { margin-left: 6px; padding: 0 5px; font-size: 11px; font-weight: 400; color: #d7c08a; border: 1px solid #6b5c33; border-radius: 4px; }
+.val { flex: 0 0 auto; font-variant-numeric: tabular-nums; min-width: 5.5em; text-align: right; }
+.row input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #5b9bff; }
+.hint { font-size: 12px; color: #a3a9b8; }
+.row[hidden], .group[hidden] { display: none; }
+.note-live { color: #d7c08a; }
+.choice { flex-wrap: wrap; }
+.choice label { padding: 0 6px; white-space: nowrap; }
+.choice { display: flex; gap: 6px; margin-top: 3px; }
+.choice label { flex: 1 1 0; min-height: 30px; display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 400; border: 1px solid #454a5a; border-radius: 6px; cursor: pointer; }
+.choice label:has(input:checked) { border-color: #5b9bff; background: #22355a; font-weight: 700; }
+.choice label:has(input:focus-visible) { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+.choice input { accent-color: #5b9bff; }
+.presets { padding: 5px 0 8px; }
+.presets-title { font-weight: 600; }
+.presets-set { display: flex; flex-wrap: wrap; gap: 6px; margin: 3px 0 4px; }
+.presets-set button {
+  flex: 1 1 calc(50% - 6px); min-height: 44px; padding: 4px 6px; text-align: center;
+  background: #262a34; border: 1px solid #454a5a; border-radius: 6px;
+}
+.presets-set button:hover { border-color: #7fb4ff; }
+.presets-set button[aria-pressed="true"] { border-color: #5b9bff; background: #22355a; }
+.preset-name { display: block; font-weight: 700; }
+.preset-size { display: block; font-size: 12px; color: #c9cedb; font-variant-numeric: tabular-nums; }
+
+/* 記号だけのボタンと設定の開け閉めは、狭い画面でだけ使う */
+.ico, .badge, .cap, .panel-toggle, .panel-close, .inset, .inset-toggle { display: none; }
+
+/* 狭い画面 (スマホ): 3D を画面いっぱいにして、ボタンは記号だけ、設定は「設定」ボタンで開く */
+@media (max-width: 860px) {
+  html, body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  body { flex-direction: column; }
+  .stage { flex: 1 1 auto; min-height: 0; }
+  .view { flex: 1 1 auto; min-height: 0; }
+
+  .hud { left: 8px; top: 8px; min-width: 0; max-width: calc(100% - 112px); padding: 5px 9px; font-size: 12px; }
+  .hud-key { width: 3.6em; }
+  .panel-toggle {
+    position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 44px; padding: 0 12px; background: rgba(15, 17, 22, 0.82); border: 1px solid #454a5a; border-radius: 8px;
+  }
+  .panel-toggle[aria-expanded="true"] { border-color: #5b9bff; background: #22355a; }
+  .ico { display: block; width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ico .fill { fill: currentColor; stroke: none; }
+  .panel-toggle .ico { width: 20px; height: 20px; stroke-width: 2; }
+
+  .view-foot { right: 8px; bottom: 8px; left: 8px; }
+  /* 拡大の小窓: 枠と名前だけ。中の絵は 3D の側が同じ場所に描く */
+  .inset {
+    display: block; position: absolute; left: 8px; bottom: 60px; width: min(38vw, 160px); aspect-ratio: 1;
+    border: 2px solid #5b9bff; border-radius: 2px; pointer-events: none;
+  }
+  .inset[hidden] { display: none; }
+  .inset span { position: absolute; left: 0; top: 0; padding: 0 6px; font-size: 11px; color: #e8eaf0; background: rgba(15, 17, 22, 0.75); }
+  .inset-toggle { display: inline-block; }
+  .inset-toggle[aria-pressed="true"] { border-color: #5b9bff; background: #22355a; }
+  .cam-help, .long { display: none; }
+  .cams { flex-wrap: nowrap; }
+
+  .controls {
+    flex-wrap: nowrap; align-items: center;
+    padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .controls button {
+    position: relative; flex: 0 1 68px; min-width: 44px; height: 64px; min-height: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center;
+  }
+  .controls button.small { flex-basis: 58px; height: 56px; }
+  .controls button.small .ico { width: 22px; height: 22px; stroke-width: 2.2; }
+  #btn-undo { margin-left: auto; }
+  .play-main, .play-sub { display: none; }
+  .badge { display: block; position: absolute; left: 6px; top: 2px; font-size: 13px; font-weight: 700; }
+  .cap { display: block; font-size: 10px; line-height: 1.2; color: #c9cedb; white-space: nowrap; }
+
+  .panel {
+    display: none; flex: 0 0 50%; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 14px calc(24px + env(safe-area-inset-bottom)); border-left: 0; border-top: 1px solid #2c303b;
+  }
+  body.panel-open .panel { display: block; }
+  .panel-head { position: sticky; top: 0; z-index: 1; justify-content: flex-end; padding: 8px 0; background: #1b1e25; }
+  .panel h1 { margin-right: auto; }
+  .panel-close { display: inline-block; }
+}
+/* スマホを横にしたとき: 設定は右に並べる */
+@media (max-width: 860px) and (orientation: landscape) {
+  body { flex-direction: row; }
+  .stage { min-width: 0; }
+  .panel { flex-basis: 46%; border-top: 0; border-left: 1px solid #2c303b; padding-right: max(14px, env(safe-area-inset-right)); }
+}
+
+/* 指で触る端末: 説明をタッチ向けにして、押す所を大きくする */
+@media (hover: none) and (pointer: coarse) {
+  .for-mouse { display: none; }
+  .for-touch { display: inline; }
+  button, .choice label { touch-action: manipulation; }
+  .controls button { touch-action: none; }
+  .cams button, .panel-head button, .choice label { min-height: 44px; }
+  .cams button { min-width: 52px; padding: 3px 8px; }
+  .row input[type="range"] { height: 32px; }
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>クレーンゲーム実験台</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/",
+      "@mujoco/mujoco": "./vendor/mujoco/mujoco.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main class="stage">
+    <div class="view" id="view">
+      <canvas id="canvas" aria-label="クレーンゲームの 3D 表示。ドラッグで視点を回せます"></canvas>
+      <div class="hud" aria-live="polite">
+        <div class="hud-row"><span class="hud-key">状態</span><span id="hud-phase">読み込み中</span></div>
+        <div class="hud-row"><span class="hud-key">プレイ</span><span id="hud-plays">0 回</span></div>
+        <div class="hud-win" id="hud-win" hidden></div>
+      </div>
+      <button type="button" class="panel-toggle" id="btn-panel" aria-expanded="false" aria-controls="panel">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
+        <span>設定</span>
+      </button>
+      <div class="inset" id="inset" aria-hidden="true"><span id="inset-label">横から</span></div>
+      <div class="overlay" id="overlay" role="status">物理エンジンを読み込み中…</div>
+      <div class="view-foot">
+        <p class="cam-help">
+          <span class="for-mouse">視点: 左ドラッグで回す / 右ドラッグで平行移動 / ホイールで寄る・引く / W A S D で前後左右、Q E で下・上 (Shift で速く)</span>
+          <span class="for-touch">視点: 1 本指で回す / 2 本指で動かす・つまんで寄る・引く</span>
+        </p>
+        <div class="cams" role="group" aria-label="視点">
+          <button type="button" class="inset-toggle" id="btn-inset" aria-pressed="true" aria-label="拡大の小窓を出す">拡大</button>
+          <button type="button" data-cam="front" aria-label="正面から見る">正面<span class="long">から見る</span></button>
+          <button type="button" data-cam="player" aria-label="プレイヤーの目線で見る (台の前に立った近さ)"><span class="long">プレイヤー</span>目線</button>
+          <button type="button" data-cam="right" aria-label="右横から見る">右横<span class="long">から見る</span></button>
+          <button type="button" data-cam="left" aria-label="左横から見る">左横<span class="long">から見る</span></button>
+          <button type="button" data-cam="top" aria-label="斜め上から見る">斜め上<span class="long">から見る</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" class="play" id="btn1" disabled aria-label="① 横へ動かす (押している間だけ動く)">
+        <span class="badge" aria-hidden="true">①</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <span class="play-main">① 横へ動かす</span><span class="play-sub">押している間だけ動く<span class="for-mouse"> (→ キー)</span></span>
+      </button>
+      <button type="button" class="play" id="btn2" disabled aria-label="② 奥へ動かす (離すと下降が始まる)">
+        <span class="badge" aria-hidden="true">②</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>
+        <span class="play-main">② 奥へ動かす</span><span class="play-sub">離すと下降が始まる<span class="for-mouse"> (↑ キー)</span></span>
+      </button>
+      <button type="button" class="sub" id="btn-stop" disabled aria-label="下降を止める (下降中だけ)">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        <span class="play-main">下降を止める</span><span class="play-sub">下降中だけ<span class="for-mouse"> (スペース)</span></span>
+      </button>
+      <button type="button" class="sub small" id="btn-undo" disabled aria-label="1 手戻る (直前のプレイの前に戻す)">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a5 5 0 0 1 0 10h-3"/></svg>
+        <span class="cap" aria-hidden="true">1 手戻る</span>
+        <span class="play-main">1 手戻る</span><span class="play-sub">直前のプレイの前に戻す<span class="for-mouse"> (Z キー)</span></span>
+      </button>
+      <button type="button" class="sub small" id="btn-reset" disabled aria-label="配置を最初に戻す (箱と回数を戻す)">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5.5 9.5 12l9.5 6.5z"/></svg>
+        <span class="cap" aria-hidden="true">最初に戻す</span>
+        <span class="play-main">配置を最初に戻す</span><span class="play-sub">箱と回数を戻す<span class="for-mouse"> (R キー)</span></span>
+      </button>
+    </div>
+  </main>
+  <aside class="panel" id="panel" aria-label="設定">
+    <div class="panel-head">
+      <h1>設定</h1>
+      <button type="button" id="btn-defaults">全部を既定値に戻す</button>
+      <button type="button" class="panel-close" id="btn-panel-close">閉じる</button>
+    </div>
+    <p class="note">台と景品の形を変えると、箱の配置と回数が最初に戻ります (「形」の印が付いた項目)。それ以外は動かした瞬間に効きます。</p>
+    <div id="params"></div>
+  </aside>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
