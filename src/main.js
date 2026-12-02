@@ -218,24 +218,35 @@ new GLTFLoader().load('assets/cabinet.glb', (gltf) => {
 
 // ---------- モデルの形を three のメッシュにする
 let meshes = [];
+// リングフックの細い線 (リング・チェーン・フック) は、本物の太さと金属の薄い色のままだと白い壁に溶けて見えない。
+// 絵だけ、濃い色にして太く描く (当たり方は本物の太さのまま)。土台がピンクなので、赤は使わない。
+const WIRE_LOOK = [
+  { name: (k) => `ring_${k}`, color: 0x1458e6, thick: 2 },
+  { name: (k) => `chain_${k}`, color: 0x3a3f4a, thick: 1.6 },
+  { name: (k) => `hook_${k}`, color: 0x15181f, thick: 2 },
+];
 function rebuildMeshes(sim) {
   for (const m of meshes) { root.remove(m); m.geometry.dispose(); m.material.dispose(); }
   meshes = [];
   const model = sim.model;
   const type = model.geom_type, size = model.geom_size, rgba = model.geom_rgba;
+  const O = sim.mj.mjtObj, id = (kind, n) => sim.mj.mj_name2id(model, kind.value, n);
+  const look = new Map();
+  for (const w of WIRE_LOOK) for (let k = 0, g; (g = id(O.mjOBJ_GEOM, w.name(k))) >= 0; k++) look.set(g, w);
   for (let i = 0; i < model.ngeom; i++) {
     const [a, b, c] = [size[i * 3], size[i * 3 + 1], size[i * 3 + 2]];
+    const wire = look.get(i);
     let geo;
     switch (Number(type[i])) {
       case 0: geo = new THREE.PlaneGeometry(a * 2, b * 2); break;
       case 2: geo = new THREE.SphereGeometry(a, 24, 16); break;
-      case 3: geo = new THREE.CapsuleGeometry(a, b * 2, 8, 20).rotateX(Math.PI / 2); break;
+      case 3: geo = new THREE.CapsuleGeometry(a * (wire ? wire.thick : 1), b * 2, 8, 20).rotateX(Math.PI / 2); break;
       case 5: geo = new THREE.CylinderGeometry(a, a, b * 2, 24).rotateX(Math.PI / 2); break;
       default: geo = new THREE.BoxGeometry(a * 2, b * 2, c * 2);
     }
     const alpha = rgba[i * 4 + 3];
     const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]),
+      color: wire ? new THREE.Color(wire.color) : new THREE.Color(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]),
       roughness: 0.6, metalness: 0.05, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1,
     });
     const mesh = new THREE.Mesh(geo, mat);
@@ -246,7 +257,6 @@ function rebuildMeshes(sim) {
     meshes.push(mesh);
   }
   // 筐体のモデルと重なる物: 床・壁・屋根・台車と、台車を運ぶ梁 (carx に付いた絵)
-  const O = sim.mj.mjtObj, id = (kind, n) => sim.mj.mj_name2id(model, kind.value, n);
   const carx = id(O.mjOBJ_BODY, 'carx');
   const shell = new Set(['floor', 'wall_back', 'wall_front', 'wall_left', 'wall_right', 'roof', 'trolley'].map((n) => id(O.mjOBJ_GEOM, n)));
   shellMeshes = meshes.filter((m, i) => shell.has(i) || model.geom_bodyid[i] === carx);

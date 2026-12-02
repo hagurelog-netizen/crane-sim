@@ -38,7 +38,7 @@ export const PARAMS = [
   { group: 'リングとチェーン', mode: 'hook', id: 'chainLen', label: 'チェーンの長さ', unit: 'cm', min: 8, max: 40, step: 1, def: 22, live: false, hint: '長いほど、ゆっくり大きく揺れる' },
   { group: 'リングとチェーン', mode: 'hook', id: 'chainMass', label: 'チェーンの重さ', unit: 'g', min: 2, max: 60, step: 1, def: 12, live: false, hint: '紐なら 2〜5g、金属のチェーンなら 10g 以上' },
   { group: 'リングとチェーン', mode: 'hook', id: 'ringDia', label: 'リングの直径', unit: 'cm', min: 4, max: 16, step: 0.5, def: 10, live: false, hint: '外側の直径' },
-  { group: 'リングとチェーン', mode: 'hook', id: 'ringWire', label: 'リングの太さ', unit: 'mm', min: 2, max: 8, step: 0.5, def: 3, live: false, note: (p) => `いまのリングの重さは 約 ${(hookDims(p).ringMass * 1000).toFixed(0)} g (鉄として計算)` },
+  { group: 'リングとチェーン', mode: 'hook', id: 'ringWire', label: 'リングの太さ', unit: 'mm', min: 2, max: 8, step: 0.5, def: 3, live: false, note: (p) => `いまのリングの重さは 約 ${(hookDims(p).ringMass * 1000).toFixed(0)} g (鉄として計算)`, hint: '画面では見やすいように、リングとフックを約 2 倍の太さで描いています (当たり方はこの太さのまま)' },
   { group: 'リングとチェーン', mode: 'hook', id: 'ringYaw', label: 'リングの向き', unit: '度', min: 0, max: 90, step: 5, def: 0, live: false, hint: '0 で正面から丸く見える。90 で横から丸く見える' },
   { group: 'リングとチェーン', mode: 'hook', id: 'ringMu', label: 'リングの滑りにくさ', unit: '', min: 0.05, max: 1, step: 0.05, def: 0.25, live: true, hint: '土台やフックの上での滑り。小さいほどよく滑る' },
   { group: 'リングとチェーン', mode: 'hook', id: 'swingDamp', label: '揺れの収まりやすさ', unit: '%', min: 0, max: 100, step: 5, def: 30, live: true, hint: '小さいほど、いつまでも揺れる' },
